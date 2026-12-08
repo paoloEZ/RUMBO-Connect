@@ -1,0 +1,2 @@
+id_linea,sede,proposito,titular_confirmado,custodio_rol,recuperacion_verificada,modo_actual,modo_objetivo,portafolio_id_interno,capacidad_validada,piloto_aprobado,ventana_migracion,contingencia_aprobada,estado
+LINEA-01,POR_CONFIRMAR,POR_CONFIRMAR,no,POR_CONFIRMAR,no,POR_CONFIRMAR,Cloud API,POR_CONFIRMAR,no,no,PENDIENTE,no,pendiente

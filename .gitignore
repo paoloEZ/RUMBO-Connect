@@ -1,0 +1,16 @@
+# Secretos y datos de operación
+.env
+.env.*
+!.env.example
+secrets/
+recordings/
+transcripts/
+backups/
+*.pem
+*.key
+__pycache__/
+.venv/
+node_modules/
+dist/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,8 @@
+flowchart TB
+  U[Navegador del operador] -->|HTTPS: cuenta personal| C[Conecta: permisos y señalización]
+  C <-->|Graph / webhooks| M[Meta Calling API]
+  U <-->|WebRTC cifrado| V[Servicio de medios]
+  V <-->|WebRTC cifrado| M
+  M <--> P[WhatsApp del interesado]
+  C --> Q[Eventos y archivos privados]
+  Q -->|Contrato versionado| R[CRM Rumbo: ficha y tareas]

@@ -1,0 +1,11 @@
+sequenceDiagram
+  participant O as Operador
+  participant C as Conecta
+  participant M as Meta
+  O->>C: Iniciar llamada con línea concedida
+  C->>C: Validar persona, línea, acción, vigencia
+  C->>M: Verificar grant e iniciar llamada
+  Note over O,C: Vence permiso: bloquear nuevas acciones
+  O->>C: Finalizar llamada activa
+  C->>M: Terminar sesión
+  C->>C: Guardar resultado y cerrar autorización
