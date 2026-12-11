@@ -1,0 +1,150 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "CRM simulado · puerto receptor de Connect",
+    "version": "1.0.0-draft.1",
+    "description": "Contrato propuesto de simulador E2, no existe en CRM main y no autoriza modificar CRM. Proyección de historial sin acceso a datos reales."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8200",
+      "description": "Solo laboratorio"
+    }
+  ],
+  "security": [
+    {
+      "serviceIdentity": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "serviceIdentity": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Identidad de servicio separada, audiencia, organización y scope del endpoint. Solo backend a backend; método productivo por decidir."
+      }
+    }
+  },
+  "paths": {
+    "/v1/integraciones/connect/eventos": {
+      "post": {
+        "operationId": "recibirEventoConnect",
+        "summary": "Persiste evento y proyección simulada atómicamente",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            },
+            "description": "Identifica intención única. Se valida identidad y autorización actuales antes de recuperar una respuesta."
+          },
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./esquemas/componentes.schema.json#/$defs/EventoConnect"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Duplicado idéntico",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/AcuseEvento"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Evento persistido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/AcuseEvento"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
