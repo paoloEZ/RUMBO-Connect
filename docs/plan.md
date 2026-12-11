@@ -19,7 +19,7 @@ No comprometer la demo CRM del 16 diciembre 2026, congelamiento 14 diciembre. El
 ## Primeras tareas
 
 1. C-001: inventariar líneas y portafolio; ninguna migración.
-2. C-002: acordar central primero y excepciones temporales de sedes.
+2. C-002: validar DEC-02: central sola o timbrado central y sede según sesión habilitada, con primer aceptante a cargo.
 3. C-003: decidir propietario de eventos y contrato de identidad.
 4. C-004: habilitar un número de prueba y observar entrada/salida real.
 5. C-005: demostrar audio WebRTC en dos redes y documentar elección de medios.

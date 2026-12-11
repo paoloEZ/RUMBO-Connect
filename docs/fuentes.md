@@ -16,3 +16,5 @@ Consulta: 6 diciembre 2026. Revalidar antes de producción.
 - [S12: WhatsApp: precios de mensajería](https://business.whatsapp.com/products/platform-pricing)
 
 Los datos operativos proceden del solicitante. Horas, arquitectura y umbrales son propuestas; cuenta Meta, red y presupuesto no verificados.
+
+La revisión documental del 10 de diciembre identifica diferencias entre la síntesis comercial S12 y [la tarifa técnica de mensajería](https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing). Verificar mercado, categoría, franquicia y elegibilidad en la cuenta autorizada al calcular un presupuesto. S6 documenta además la ventana de atención asociada a llamadas.
