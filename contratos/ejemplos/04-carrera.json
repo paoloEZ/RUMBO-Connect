@@ -1,0 +1,6 @@
+{
+  "codigo": "LLAMADA_YA_ACEPTADA",
+  "mensaje": "La oferta ya tiene responsable.",
+  "correlacion_id": "flujo-a",
+  "version_actual": 2
+}

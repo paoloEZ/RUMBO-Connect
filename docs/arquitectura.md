@@ -31,4 +31,4 @@ Inventario con modo actual y objetivo. Calling API no se presupone compatible co
 - Retención y aprobación de grabación/transcripción.
 - Contrato de autenticación y revocación entre servicios.
 - Qué parte de mensajería pertenece a Conecta y cómo evitar doble webhook o doble envío durante transición.
-- Identidad y repositorio definitivos; licencia y propiedad intelectual.
+- Marca definitiva, licencia y propiedad intelectual. El repositorio ya está confirmado. Consultar el [registro vigente](diseno/decisiones.md).

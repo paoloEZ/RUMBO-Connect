@@ -4,7 +4,7 @@ Estado inicial de todos los puntos: pendiente. Responsables por rol, no personas
 
 | ID | Responsable | Evidencia de cierre |
 |---|---|---|
-| A01 | Dirección Telemarketing | Patrocinio, dueña de producto, central primero, alcance y recursos |
+| A01 | Dirección Telemarketing | Patrocinio, dueña de producto, ratificación operativa de DEC-02, alcance y recursos |
 | A02 | Dirección + sedes | Inventario de números, titularidad, SIM, custodio y recuperación |
 | A03 | Administrador Meta | Portafolio/WABA, verificación, capacidad, accesos delegados, MFA y suplencia |
 | A04 | Sistemas | App y permisos, secretos en entorno institucional, webhooks y rotación |

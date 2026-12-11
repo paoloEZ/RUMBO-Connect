@@ -1,0 +1,1917 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.rumbo.test/connect/v1/componentes.schema.json",
+  "title": "Contratos lógicos RUMBO Connect v1",
+  "$defs": {
+    "Problema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "codigo": {
+          "type": "string",
+          "enum": [
+            "NO_AUTENTICADO",
+            "NO_AUTORIZADO",
+            "NO_ENCONTRADO",
+            "VALIDACION",
+            "VERSION_CONFLICTO",
+            "LLAMADA_YA_ACEPTADA",
+            "ESTADO_NO_PERMITE",
+            "PERMISO_META_NO_VIGENTE",
+            "CONCESION_NO_VIGENTE",
+            "CAPACIDAD_NO_VERIFICADA",
+            "IDEMPOTENCIA_CONFLICTO",
+            "CUOTA_EXCEDIDA",
+            "PROVEEDOR_NO_DISPONIBLE",
+            "RESULTADO_INCIERTO",
+            "EVENTO_REUTILIZADO",
+            "CONTRATO_NO_SOPORTADO"
+          ]
+        },
+        "mensaje": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "correlacion_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "version_actual": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "codigo",
+        "mensaje",
+        "correlacion_id"
+      ]
+    },
+    "Linea": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "linea_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "etiqueta": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "sede_ref": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "modo": {
+          "type": "string",
+          "enum": [
+            "prueba_api",
+            "api",
+            "coexistencia",
+            "pendiente"
+          ]
+        },
+        "estado": {
+          "type": "string",
+          "enum": [
+            "pendiente",
+            "habilitada",
+            "suspendida"
+          ]
+        },
+        "capacidad_voz_verificada": {
+          "type": "boolean"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "linea_id",
+        "etiqueta",
+        "sede_ref",
+        "modo",
+        "estado",
+        "capacidad_voz_verificada",
+        "version"
+      ]
+    },
+    "ConcesionCreacion": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "actor_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "linea_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "acciones": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "voz.iniciar",
+              "voz.aceptar",
+              "voz.finalizar",
+              "mensajes.enviar",
+              "historial.leer"
+            ]
+          },
+          "maxItems": 5,
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "inicio_en": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "vence_en": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "motivo": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "actor_id",
+        "linea_id",
+        "acciones",
+        "inicio_en",
+        "vence_en",
+        "motivo"
+      ]
+    },
+    "Concesion": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "actor_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "linea_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "acciones": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "voz.iniciar",
+              "voz.aceptar",
+              "voz.finalizar",
+              "mensajes.enviar",
+              "historial.leer"
+            ]
+          },
+          "maxItems": 5,
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "inicio_en": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "vence_en": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "motivo": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "concesion_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "otorgante_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "estado": {
+          "type": "string",
+          "enum": [
+            "programada",
+            "activa",
+            "vencida",
+            "revocada"
+          ]
+        },
+        "revocada_en": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "actor_id",
+        "linea_id",
+        "acciones",
+        "inicio_en",
+        "vence_en",
+        "motivo",
+        "concesion_id",
+        "otorgante_id",
+        "estado",
+        "revocada_en",
+        "version"
+      ]
+    },
+    "Revocacion": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version_esperada": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "modo": {
+          "type": "string",
+          "enum": [
+            "ordinaria",
+            "emergencia"
+          ]
+        },
+        "motivo": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "version_esperada",
+        "modo",
+        "motivo"
+      ]
+    },
+    "ComandoVersion": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version_esperada": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "version_esperada"
+      ]
+    },
+    "Finalizar": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version_esperada": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "motivo": {
+          "type": "string",
+          "enum": [
+            "operador",
+            "cancelacion",
+            "incidente"
+          ]
+        }
+      },
+      "required": [
+        "version_esperada",
+        "motivo"
+      ]
+    },
+    "Disponibilidad": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "preferencia": {
+          "type": "string",
+          "enum": [
+            "disponible",
+            "pausa"
+          ]
+        }
+      },
+      "required": [
+        "preferencia"
+      ]
+    },
+    "EstadoOperador": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "actor_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "preferencia": {
+          "type": "string",
+          "enum": [
+            "disponible",
+            "pausa"
+          ]
+        },
+        "presencia": {
+          "type": "string",
+          "enum": [
+            "conectado",
+            "desconectado"
+          ]
+        },
+        "ocupacion": {
+          "type": "string",
+          "enum": [
+            "libre",
+            "reservado",
+            "en_llamada",
+            "en_cierre"
+          ]
+        },
+        "llamada_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "actor_id",
+        "preferencia",
+        "presencia",
+        "ocupacion",
+        "llamada_id",
+        "version"
+      ]
+    },
+    "SolicitudPermiso": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "linea_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "destinatario_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "contacto_ref": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "linea_id",
+        "destinatario_ref",
+        "contacto_ref"
+      ]
+    },
+    "SolicitudPermisoAceptada": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "solicitud_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "estado": {
+          "type": "string",
+          "enum": [
+            "pendiente",
+            "enviada",
+            "fallida",
+            "resultado_desconocido"
+          ]
+        },
+        "correlacion_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        }
+      },
+      "required": [
+        "solicitud_id",
+        "estado",
+        "correlacion_id"
+      ]
+    },
+    "PermisoMeta": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "linea_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "destinatario_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "estado": {
+          "type": "string",
+          "enum": [
+            "desconocido",
+            "solicitado",
+            "concedido",
+            "denegado",
+            "vencido",
+            "revocado"
+          ]
+        },
+        "vigencia": {
+          "type": "string",
+          "enum": [
+            "temporal",
+            "permanente",
+            "desconocida"
+          ]
+        },
+        "vence_en": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observado_en": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "verificacion": {
+          "type": "string",
+          "enum": [
+            "simulada",
+            "proveedor"
+          ]
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "linea_id",
+        "destinatario_ref",
+        "estado",
+        "vigencia",
+        "vence_en",
+        "observado_en",
+        "verificacion",
+        "version"
+      ]
+    },
+    "IniciarLlamada": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "linea_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "destinatario_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "contacto_ref": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "captura": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "audio": {
+              "type": "boolean"
+            },
+            "transcripcion": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "audio",
+            "transcripcion"
+          ]
+        }
+      },
+      "required": [
+        "linea_id",
+        "destinatario_ref",
+        "contacto_ref",
+        "captura"
+      ]
+    },
+    "Llamada": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "llamada_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "linea_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "destinatario_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "contacto_ref": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "direccion": {
+          "type": "string",
+          "enum": [
+            "entrante",
+            "saliente"
+          ]
+        },
+        "operador_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "concesion_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "estado": {
+          "type": "string",
+          "enum": [
+            "reservada",
+            "iniciando",
+            "ofrecida",
+            "sonando",
+            "conectando",
+            "en_curso",
+            "finalizando",
+            "finalizada",
+            "fallida"
+          ]
+        },
+        "resultado_tecnico": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "completada",
+                "rechazada",
+                "no_contesta",
+                "cancelada",
+                "ocupado",
+                "error_proveedor",
+                "perdida_red",
+                "desconocido"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "creada_en": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "conectada_en": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "finalizada_en": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "requiere_reconciliacion": {
+          "type": "boolean"
+        },
+        "captura": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "audio": {
+              "type": "boolean"
+            },
+            "transcripcion": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "audio",
+            "transcripcion"
+          ]
+        },
+        "cierre_estado": {
+          "type": "string",
+          "enum": [
+            "pendiente",
+            "completado",
+            "vencido"
+          ]
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "llamada_id",
+        "linea_id",
+        "destinatario_ref",
+        "contacto_ref",
+        "direccion",
+        "operador_id",
+        "concesion_id",
+        "estado",
+        "resultado_tecnico",
+        "creada_en",
+        "conectada_en",
+        "finalizada_en",
+        "requiere_reconciliacion",
+        "captura",
+        "cierre_estado",
+        "version"
+      ]
+    },
+    "OperacionAceptada": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "operacion_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "recurso_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "estado": {
+          "type": "string",
+          "enum": [
+            "aceptada",
+            "en_proceso"
+          ]
+        },
+        "correlacion_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        }
+      },
+      "required": [
+        "operacion_id",
+        "recurso_id",
+        "estado",
+        "correlacion_id"
+      ]
+    },
+    "CierreCreacion": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version_esperada": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "resultado": {
+          "type": "string",
+          "enum": [
+            "interesado",
+            "no_interesado",
+            "volver_a_contactar",
+            "numero_equivocado",
+            "no_contesta",
+            "otro"
+          ]
+        },
+        "nota": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "proximo_contacto_en": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "version_esperada",
+        "resultado",
+        "proximo_contacto_en"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "resultado": {
+                "const": "volver_a_contactar"
+              }
+            },
+            "required": [
+              "resultado"
+            ]
+          },
+          "then": {
+            "properties": {
+              "proximo_contacto_en": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Cierre": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cierre_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "llamada_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "actor_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "estado": {
+          "type": "string",
+          "enum": [
+            "pendiente",
+            "completado",
+            "vencido"
+          ]
+        },
+        "resultado": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "interesado",
+                "no_interesado",
+                "volver_a_contactar",
+                "numero_equivocado",
+                "no_contesta",
+                "otro"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "proximo_contacto_en": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "completado_en": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "cierre_id",
+        "llamada_id",
+        "actor_id",
+        "estado",
+        "resultado",
+        "proximo_contacto_en",
+        "completado_en",
+        "version"
+      ]
+    },
+    "OfertaMedios": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version_esperada": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "generacion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tipo": {
+          "const": "offer"
+        },
+        "sdp": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 131072
+        }
+      },
+      "required": [
+        "version_esperada",
+        "generacion",
+        "tipo",
+        "sdp"
+      ]
+    },
+    "RespuestaMedios": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "llamada_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "generacion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tipo": {
+          "const": "answer"
+        },
+        "sdp": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 131072
+        }
+      },
+      "required": [
+        "llamada_id",
+        "generacion",
+        "tipo",
+        "sdp"
+      ]
+    },
+    "Artefacto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "artefacto_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "llamada_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "audio",
+            "transcripcion"
+          ]
+        },
+        "estado": {
+          "type": "string",
+          "enum": [
+            "solicitado",
+            "procesando",
+            "disponible",
+            "parcial",
+            "fallido",
+            "no_disponible",
+            "eliminacion_pendiente",
+            "eliminado"
+          ]
+        },
+        "completitud": {
+          "type": "string",
+          "enum": [
+            "completa",
+            "parcial",
+            "desconocida"
+          ]
+        },
+        "mime_tipo": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tamano_bytes": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "eliminar_en": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "politica_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "artefacto_id",
+        "llamada_id",
+        "tipo",
+        "estado",
+        "completitud",
+        "mime_tipo",
+        "tamano_bytes",
+        "sha256",
+        "eliminar_en",
+        "politica_ref",
+        "version"
+      ]
+    },
+    "AcuseEvento": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "evento_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "estado": {
+          "type": "string",
+          "enum": [
+            "aceptado",
+            "duplicado"
+          ]
+        },
+        "recibido_en": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        }
+      },
+      "required": [
+        "evento_id",
+        "estado",
+        "recibido_en"
+      ]
+    },
+    "Ventana": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "linea_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "destinatario_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "fuente": {
+          "type": "string",
+          "enum": [
+            "mensaje_entrante",
+            "llamada_entrante",
+            "llamada_saliente_aceptada"
+          ]
+        },
+        "llamada_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evaluacion": {
+          "type": "string",
+          "enum": [
+            "pendiente_verificacion",
+            "aplicable",
+            "no_aplicable"
+          ]
+        },
+        "inicio_en": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "vence_en": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "politica_proveedor_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "evidencia_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "verificacion": {
+          "type": "string",
+          "enum": [
+            "simulada",
+            "proveedor"
+          ]
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "linea_id",
+        "destinatario_ref",
+        "fuente",
+        "llamada_id",
+        "evaluacion",
+        "inicio_en",
+        "vence_en",
+        "politica_proveedor_ref",
+        "evidencia_ref",
+        "verificacion",
+        "version"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "evaluacion": {
+                "const": "aplicable"
+              }
+            },
+            "required": [
+              "evaluacion"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inicio_en": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              },
+              "vence_en": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ContextoCRM": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contacto_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "destinatario_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "version_crm": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "estado": {
+          "type": "string",
+          "enum": [
+            "vigente",
+            "fusionado",
+            "revision"
+          ]
+        },
+        "contacto_destino_ref": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "contacto_ref",
+        "destinatario_ref",
+        "version_crm",
+        "estado",
+        "contacto_destino_ref"
+      ]
+    },
+    "LlamadaActualizada": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "evento_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "tipo": {
+          "const": "connect.llamada.actualizada.v1"
+        },
+        "version_contrato": {
+          "const": "1.0"
+        },
+        "origen": {
+          "const": "connect"
+        },
+        "organizacion_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "agregado_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "secuencia": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "ocurrido_en": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "emitido_en": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "correlacion_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "causacion_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "datos": {
+          "$ref": "#/$defs/Llamada"
+        }
+      },
+      "required": [
+        "evento_id",
+        "tipo",
+        "version_contrato",
+        "origen",
+        "organizacion_id",
+        "agregado_id",
+        "secuencia",
+        "ocurrido_en",
+        "emitido_en",
+        "correlacion_id",
+        "causacion_id",
+        "datos"
+      ]
+    },
+    "CierreRegistrado": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "evento_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "tipo": {
+          "const": "connect.llamada.cierre_registrado.v1"
+        },
+        "version_contrato": {
+          "const": "1.0"
+        },
+        "origen": {
+          "const": "connect"
+        },
+        "organizacion_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "agregado_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "secuencia": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "ocurrido_en": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "emitido_en": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "correlacion_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "causacion_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "datos": {
+          "$ref": "#/$defs/Cierre"
+        }
+      },
+      "required": [
+        "evento_id",
+        "tipo",
+        "version_contrato",
+        "origen",
+        "organizacion_id",
+        "agregado_id",
+        "secuencia",
+        "ocurrido_en",
+        "emitido_en",
+        "correlacion_id",
+        "causacion_id",
+        "datos"
+      ]
+    },
+    "ArtefactoActualizado": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "evento_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "tipo": {
+          "const": "connect.artefacto.actualizado.v1"
+        },
+        "version_contrato": {
+          "const": "1.0"
+        },
+        "origen": {
+          "const": "connect"
+        },
+        "organizacion_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "agregado_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "secuencia": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "ocurrido_en": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "emitido_en": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "correlacion_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "causacion_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "datos": {
+          "$ref": "#/$defs/Artefacto"
+        }
+      },
+      "required": [
+        "evento_id",
+        "tipo",
+        "version_contrato",
+        "origen",
+        "organizacion_id",
+        "agregado_id",
+        "secuencia",
+        "ocurrido_en",
+        "emitido_en",
+        "correlacion_id",
+        "causacion_id",
+        "datos"
+      ]
+    },
+    "PermisoMetaActualizado": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "evento_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "tipo": {
+          "const": "connect.permiso_meta.actualizado.v1"
+        },
+        "version_contrato": {
+          "const": "1.0"
+        },
+        "origen": {
+          "const": "connect"
+        },
+        "organizacion_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "agregado_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "secuencia": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "ocurrido_en": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "emitido_en": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "correlacion_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "causacion_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "datos": {
+          "$ref": "#/$defs/PermisoMeta"
+        }
+      },
+      "required": [
+        "evento_id",
+        "tipo",
+        "version_contrato",
+        "origen",
+        "organizacion_id",
+        "agregado_id",
+        "secuencia",
+        "ocurrido_en",
+        "emitido_en",
+        "correlacion_id",
+        "causacion_id",
+        "datos"
+      ]
+    },
+    "VentanaActualizada": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "evento_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "tipo": {
+          "const": "connect.ventana_mensajeria.actualizada.v1"
+        },
+        "version_contrato": {
+          "const": "1.0"
+        },
+        "origen": {
+          "const": "connect"
+        },
+        "organizacion_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "agregado_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "secuencia": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "ocurrido_en": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "emitido_en": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "correlacion_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "causacion_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "datos": {
+          "$ref": "#/$defs/Ventana"
+        }
+      },
+      "required": [
+        "evento_id",
+        "tipo",
+        "version_contrato",
+        "origen",
+        "organizacion_id",
+        "agregado_id",
+        "secuencia",
+        "ocurrido_en",
+        "emitido_en",
+        "correlacion_id",
+        "causacion_id",
+        "datos"
+      ]
+    },
+    "ContextoCRMActualizado": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "evento_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "tipo": {
+          "const": "crm.contacto.contexto_actualizado.v1"
+        },
+        "version_contrato": {
+          "const": "1.0"
+        },
+        "origen": {
+          "const": "crm"
+        },
+        "organizacion_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "agregado_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "secuencia": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "ocurrido_en": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "emitido_en": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "correlacion_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "causacion_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "datos": {
+          "$ref": "#/$defs/ContextoCRM"
+        }
+      },
+      "required": [
+        "evento_id",
+        "tipo",
+        "version_contrato",
+        "origen",
+        "organizacion_id",
+        "agregado_id",
+        "secuencia",
+        "ocurrido_en",
+        "emitido_en",
+        "correlacion_id",
+        "causacion_id",
+        "datos"
+      ]
+    },
+    "EventoConnect": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/LlamadaActualizada"
+        },
+        {
+          "$ref": "#/$defs/CierreRegistrado"
+        },
+        {
+          "$ref": "#/$defs/ArtefactoActualizado"
+        },
+        {
+          "$ref": "#/$defs/PermisoMetaActualizado"
+        },
+        {
+          "$ref": "#/$defs/VentanaActualizada"
+        }
+      ]
+    },
+    "EventoCRM": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/ContextoCRMActualizado"
+        }
+      ]
+    },
+    "OfertaOperador": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "llamada_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "linea_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "llamada_id",
+        "linea_id",
+        "version"
+      ]
+    }
+  }
+}

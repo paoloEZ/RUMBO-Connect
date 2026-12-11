@@ -1,0 +1,20 @@
+{
+  "evento_id": "evt-contexto-00001",
+  "tipo": "crm.contacto.contexto_actualizado.v1",
+  "version_contrato": "1.0",
+  "origen": "crm",
+  "organizacion_id": "org-a",
+  "agregado_id": "contacto-a",
+  "secuencia": 1,
+  "ocurrido_en": "2027-01-01T10:00:00Z",
+  "emitido_en": "2027-01-01T10:00:00Z",
+  "correlacion_id": "flujo-a",
+  "causacion_id": null,
+  "datos": {
+    "contacto_ref": "contacto-a",
+    "destinatario_ref": "dest-a",
+    "version_crm": 1,
+    "estado": "vigente",
+    "contacto_destino_ref": null
+  }
+}
