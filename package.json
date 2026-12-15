@@ -1,0 +1,20 @@
+{
+  "name": "rumbo-connect-laboratorio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "24.11.0" },
+  "packageManager": "npm@11.7.0",
+  "scripts": {
+    "start": "node laboratorio/crm/servidor.js",
+    "test": "node --test",
+    "validar:contratos": "node laboratorio/validar-contratos.js"
+  },
+  "dependencies": {
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1"
+  },
+  "devDependencies": {
+    "@apidevtools/swagger-parser": "13.1.0"
+  }
+}
