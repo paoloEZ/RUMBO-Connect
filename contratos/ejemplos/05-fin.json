@@ -1,0 +1,34 @@
+{
+  "evento_id": "evt-llamada-00003",
+  "tipo": "connect.llamada.actualizada.v1",
+  "version_contrato": "1.0",
+  "origen": "connect",
+  "organizacion_id": "org-a",
+  "agregado_id": "call-a",
+  "secuencia": 3,
+  "ocurrido_en": "2027-01-01T10:02:00Z",
+  "emitido_en": "2027-01-01T10:02:00Z",
+  "correlacion_id": "flujo-a",
+  "causacion_id": null,
+  "datos": {
+    "llamada_id": "call-a",
+    "linea_id": "linea-a",
+    "destinatario_ref": "dest-a",
+    "contacto_ref": "contacto-a",
+    "direccion": "entrante",
+    "operador_id": "agente-a",
+    "concesion_id": "perm-a",
+    "estado": "finalizada",
+    "resultado_tecnico": "completada",
+    "creada_en": "2027-01-01T10:00:00Z",
+    "conectada_en": "2027-01-01T10:00:08Z",
+    "finalizada_en": "2027-01-01T10:02:00Z",
+    "requiere_reconciliacion": false,
+    "captura": {
+      "audio": false,
+      "transcripcion": false
+    },
+    "cierre_estado": "pendiente",
+    "version": 3
+  }
+}

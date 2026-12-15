@@ -1,0 +1,26 @@
+{
+  "evento_id": "evt-ventana-00001",
+  "tipo": "connect.ventana_mensajeria.actualizada.v1",
+  "version_contrato": "1.0",
+  "origen": "connect",
+  "organizacion_id": "org-a",
+  "agregado_id": "vent-a",
+  "secuencia": 1,
+  "ocurrido_en": "2027-01-01T10:00:00Z",
+  "emitido_en": "2027-01-01T10:00:00Z",
+  "correlacion_id": "flujo-a",
+  "causacion_id": null,
+  "datos": {
+    "linea_id": "linea-a",
+    "destinatario_ref": "dest-a",
+    "fuente": "llamada_entrante",
+    "llamada_id": "call-a",
+    "evaluacion": "aplicable",
+    "inicio_en": "2027-01-01T10:00:00Z",
+    "vence_en": "2027-01-02T10:00:00Z",
+    "politica_proveedor_ref": "politica-sim",
+    "evidencia_ref": "ensayo-a",
+    "verificacion": "simulada",
+    "version": 1
+  }
+}

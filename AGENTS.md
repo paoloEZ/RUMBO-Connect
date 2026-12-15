@@ -11,3 +11,5 @@
 - No alterar migraciones ya publicadas del CRM. Documentar y probar cada cambio.
 - No crear cuentas ni manipular credenciales de la persona sin autorización aplicable.
 - main debe ser verificable; PR con Qué cambia y Revisión. No afirmar prueba de voz sin evidencia real.
+
+Para el paquete D0–D6 y una futura asignación E2, empezar en [la guía de transferencia](docs/diseno/INICIAR-E2.md). Usar el CRM simulado y actualizar [decisiones](docs/diseno/decisiones.md) y [estado](ESTADO.md) con evidencia. Revisar esquemas y ejemplos de contratos juntos. Cada PR debe identificar el criterio de aceptación afectado y el entorno donde se verificó.

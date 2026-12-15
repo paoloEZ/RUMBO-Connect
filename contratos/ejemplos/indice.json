@@ -1,0 +1,47 @@
+[
+  {
+    "archivo": "01-contexto.json",
+    "esquema": "EventoCRM",
+    "valido": true
+  },
+  {
+    "archivo": "02-oferta.json",
+    "esquema": "OfertaOperador",
+    "valido": true
+  },
+  {
+    "archivo": "03-aceptar.json",
+    "esquema": "ComandoVersion",
+    "valido": true
+  },
+  {
+    "archivo": "04-carrera.json",
+    "esquema": "Problema",
+    "valido": true
+  },
+  {
+    "archivo": "05-fin.json",
+    "esquema": "EventoConnect",
+    "valido": true
+  },
+  {
+    "archivo": "06-ventana.json",
+    "esquema": "EventoConnect",
+    "valido": true
+  },
+  {
+    "archivo": "07-duplicado.json",
+    "esquema": "AcuseEvento",
+    "valido": true
+  },
+  {
+    "archivo": "08-salida.json",
+    "esquema": "IniciarLlamada",
+    "valido": true
+  },
+  {
+    "archivo": "09-version-invalida.json",
+    "esquema": "EventoConnect",
+    "valido": false
+  }
+]

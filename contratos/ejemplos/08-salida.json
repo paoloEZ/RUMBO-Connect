@@ -1,0 +1,9 @@
+{
+  "linea_id": "linea-a",
+  "destinatario_ref": "dest-a",
+  "contacto_ref": "contacto-a",
+  "captura": {
+    "audio": false,
+    "transcripcion": false
+  }
+}

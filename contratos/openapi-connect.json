@@ -1,0 +1,2613 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "RUMBO Connect · contrato candidato",
+    "version": "1.0.0-draft.1",
+    "description": "D3, diseño para E2 aislado. No representa una API implementada. Identidad productiva DEC-08 y transporte de medios dependen de validación."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8100",
+      "description": "Solo simulación local E2; TLS obligatorio fuera de loopback."
+    }
+  ],
+  "security": [
+    {
+      "userSession": []
+    }
+  ],
+  "paths": {
+    "/v1/lineas": {
+      "get": {
+        "operationId": "listarLineas",
+        "summary": "Lista únicamente líneas visibles para la identidad",
+        "security": [
+          {
+            "userSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista únicamente líneas visibles para la identidad",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "./esquemas/componentes.schema.json#/$defs/Linea"
+                  },
+                  "maxItems": 100
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/lineas/{linea_id}/permiso-meta": {
+      "get": {
+        "operationId": "consultarPermisoMeta",
+        "summary": "Consulta evidencia vigente de permiso del destinatario",
+        "security": [
+          {
+            "userSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "linea_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "destinatario_ref",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consulta evidencia vigente de permiso del destinatario",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/PermisoMeta"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/permisos-meta/solicitudes": {
+      "post": {
+        "operationId": "solicitarPermisoMeta",
+        "summary": "Acepta intención de solicitar permiso; no prueba concesión por Meta",
+        "security": [
+          {
+            "userSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            },
+            "description": "Identifica intención única. Se valida identidad y autorización actuales antes de recuperar una respuesta."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./esquemas/componentes.schema.json#/$defs/SolicitudPermiso"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Acepta intención de solicitar permiso; no prueba concesión por Meta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/SolicitudPermisoAceptada"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/concesiones": {
+      "post": {
+        "operationId": "concederLinea",
+        "summary": "Crea concesión temporal dentro del alcance del otorgante",
+        "security": [
+          {
+            "userSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            },
+            "description": "Identifica intención única. Se valida identidad y autorización actuales antes de recuperar una respuesta."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./esquemas/componentes.schema.json#/$defs/ConcesionCreacion"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Crea concesión temporal dentro del alcance del otorgante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Concesion"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/concesiones/{concesion_id}": {
+      "get": {
+        "operationId": "consultarConcesion",
+        "summary": "Consulta concesión y estado derivado del reloj servidor",
+        "security": [
+          {
+            "userSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "concesion_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consulta concesión y estado derivado del reloj servidor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Concesion"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/concesiones/{concesion_id}/revocaciones": {
+      "post": {
+        "operationId": "revocarConcesion",
+        "summary": "Revoca concesión; emergencia requiere privilegio independiente",
+        "security": [
+          {
+            "userSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "concesion_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            },
+            "description": "Identifica intención única. Se valida identidad y autorización actuales antes de recuperar una respuesta."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./esquemas/componentes.schema.json#/$defs/Revocacion"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Revoca concesión; emergencia requiere privilegio independiente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Concesion"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/operadores/me/disponibilidad": {
+      "post": {
+        "operationId": "cambiarDisponibilidad",
+        "summary": "Cambia preferencia; presencia y ocupación son derivadas por servidor",
+        "security": [
+          {
+            "userSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            },
+            "description": "Identifica intención única. Se valida identidad y autorización actuales antes de recuperar una respuesta."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./esquemas/componentes.schema.json#/$defs/Disponibilidad"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cambia preferencia; presencia y ocupación son derivadas por servidor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/EstadoOperador"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/llamadas": {
+      "post": {
+        "operationId": "iniciarLlamada",
+        "summary": "Reserva intento saliente; no confirma timbrado ni audio",
+        "security": [
+          {
+            "userSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            },
+            "description": "Identifica intención única. Se valida identidad y autorización actuales antes de recuperar una respuesta."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./esquemas/componentes.schema.json#/$defs/IniciarLlamada"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Reserva intento saliente; no confirma timbrado ni audio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Llamada"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/llamadas/{llamada_id}": {
+      "get": {
+        "operationId": "consultarLlamada",
+        "summary": "Consulta estado confirmado y necesidad de reconciliación",
+        "security": [
+          {
+            "userSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "llamada_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consulta estado confirmado y necesidad de reconciliación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Llamada"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/llamadas/{llamada_id}/aceptacion": {
+      "post": {
+        "operationId": "aceptarLlamada",
+        "summary": "Compite por propiedad atómica de llamada entrante",
+        "security": [
+          {
+            "userSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "llamada_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            },
+            "description": "Identifica intención única. Se valida identidad y autorización actuales antes de recuperar una respuesta."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./esquemas/componentes.schema.json#/$defs/ComandoVersion"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Compite por propiedad atómica de llamada entrante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Llamada"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/llamadas/{llamada_id}/rechazo": {
+      "post": {
+        "operationId": "rechazarOferta",
+        "summary": "Declina únicamente oferta de este actor; no termina otras ofertas",
+        "security": [
+          {
+            "userSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "llamada_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            },
+            "description": "Identifica intención única. Se valida identidad y autorización actuales antes de recuperar una respuesta."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./esquemas/componentes.schema.json#/$defs/ComandoVersion"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Declina únicamente oferta de este actor; no termina otras ofertas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Llamada"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/llamadas/{llamada_id}/finalizacion": {
+      "post": {
+        "operationId": "finalizarLlamada",
+        "summary": "Solicita fin; estado terminal depende de evidencia o reconciliación",
+        "security": [
+          {
+            "userSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "llamada_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            },
+            "description": "Identifica intención única. Se valida identidad y autorización actuales antes de recuperar una respuesta."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./esquemas/componentes.schema.json#/$defs/Finalizar"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Solicita fin; estado terminal depende de evidencia o reconciliación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Llamada"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/llamadas/{llamada_id}/cierre": {
+      "post": {
+        "operationId": "registrarCierre",
+        "summary": "Registra resultado humano y seguimiento tras estado terminal",
+        "security": [
+          {
+            "userSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "llamada_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            },
+            "description": "Identifica intención única. Se valida identidad y autorización actuales antes de recuperar una respuesta."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./esquemas/componentes.schema.json#/$defs/CierreCreacion"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Registra resultado humano y seguimiento tras estado terminal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Cierre"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/llamadas/{llamada_id}/medios/oferta": {
+      "post": {
+        "operationId": "enviarOfertaMedios",
+        "summary": "Entrega oferta SDP de generación única por el propietario",
+        "security": [
+          {
+            "userSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "llamada_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            },
+            "description": "Identifica intención única. Se valida identidad y autorización actuales antes de recuperar una respuesta."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./esquemas/componentes.schema.json#/$defs/OfertaMedios"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Entrega oferta SDP de generación única por el propietario",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/OperacionAceptada"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/llamadas/{llamada_id}/medios/respuesta": {
+      "get": {
+        "operationId": "obtenerRespuestaMedios",
+        "summary": "Recupera respuesta SDP solo para propietario autorizado",
+        "security": [
+          {
+            "userSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "llamada_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "generacion",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recupera respuesta SDP solo para propietario autorizado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/RespuestaMedios"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Respuesta todavía no disponible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/OperacionAceptada"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/artefactos/{artefacto_id}": {
+      "get": {
+        "operationId": "consultarArtefacto",
+        "summary": "Consulta metadatos bajo política de acceso",
+        "security": [
+          {
+            "userSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "artefacto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consulta metadatos bajo política de acceso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Artefacto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/artefactos/{artefacto_id}/contenido": {
+      "get": {
+        "operationId": "descargarArtefacto",
+        "summary": "Transmite contenido autorizado; no expone URL de proveedor",
+        "security": [
+          {
+            "userSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "artefacto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Contenido autorizado. Cache-Control: no-store. Sin URL pública persistente.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/integraciones/crm/eventos": {
+      "post": {
+        "operationId": "recibirEventoCRM",
+        "summary": "Acepta evento CRM en inbox durable",
+        "security": [
+          {
+            "serviceIdentity": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            },
+            "description": "Identifica intención única. Se valida identidad y autorización actuales antes de recuperar una respuesta."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./esquemas/componentes.schema.json#/$defs/EventoCRM"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Duplicado idéntico ya recibido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/AcuseEvento"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Acepta evento CRM en inbox durable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/AcuseEvento"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/operadores/me/ofertas": {
+      "get": {
+        "operationId": "listarOfertasPropias",
+        "summary": "Instantánea de ofertas pendientes para el operador autenticado",
+        "security": [
+          {
+            "userSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Solo llamadas todavía ofrecidas para esta sesión y línea. Lista vacía al perder elegibilidad o al aceptar otro candidato. Responder Cache-Control: no-store.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "./esquemas/componentes.schema.json#/$defs/OfertaOperador"
+                  },
+                  "maxItems": 100
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error estructurado; no contiene datos sensibles ni revela recursos de otra organización.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "./esquemas/componentes.schema.json#/$defs/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "userSession": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Abstracción de sesión personal Connect del laboratorio. No es token Meta ni reutiliza cookie CRM. Emisor/SSO/productivo pendientes DEC-08."
+      },
+      "serviceIdentity": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Identidad de servicio separada, audiencia, organización y scope del endpoint. Solo backend a backend; método productivo por decidir."
+      }
+    }
+  }
+}
