@@ -7,9 +7,9 @@ Cada fila vincula historias de [la especificación](funcional.md) con reglas, da
 | 01, 03 | 01–04 | Actor, línea y concesión vigente | listarLineas, iniciarLlamada | P01 / C-003b |
 | 02 | 01–04 | Concesión concedida con vencimiento | concederLinea y consultarConcesion | P01/P02 / C-006 |
 | 04 | 05, 09–11 | Permiso del destinatario y salida reservada | consultarPermisoMeta, solicitarPermisoMeta, iniciarLlamada | P04, X03/X04 / C-004 |
-| 05 | 05, 08, 10 | Oferta central o central+sede, propietario único | listarOfertasPropias, aceptarLlamada, rechazarOferta | E02, X08 / C-002 y C-006 |
+| 05 | 05, 08, 10 | Oferta central o central+sede, propietario único | listarOfertasPropias, aceptarLlamada, rechazarOferta | E02, X08 / C-002 y C-006a en E2. C-006 repite la prueba en E3 |
 | 06 | 05, 17, 21 | Sesión de medios y estado terminal | enviarOfertaMedios, obtenerRespuestaMedios, finalizarLlamada | V01, R01 / C-005 |
-| 07, 08 | 06–07 | Expiración natural, cierre residual y revocación urgente | revocarConcesion, finalizarLlamada, registrarCierre | P02/P03 / C-006 |
+| 07, 08 | 06–07 | Expiración natural, cierre residual y revocación urgente | revocarConcesion, finalizarLlamada, registrarCierre | P02, X08 / C-006a en E2. P02/P03 / C-006 en E3 |
 | 09, 10 | 10–13, 16 | Cierre, referencia de contacto y ventana con causa | registrarCierre y recibirEventoConnect, recibirEventoCRM | E01, X07 / C-007a y C-007b |
 | 11 | 02, 14, 19 | Política de captura por llamada y evidencia de aviso | iniciarLlamada con audio y transcripción en falso, o prueba autorizada de captura | X11, D01 / C-008a |
 | 12, 13 | 14–15, 20, 22 | Acceso a artefacto y revisión humana del texto | consultarArtefacto y descargarArtefacto; revisión de sugerencias posterior y condicional | D01/D03 / C-008b |
