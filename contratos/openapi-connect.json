@@ -3,7 +3,7 @@
   "info": {
     "title": "RUMBO Connect · contrato candidato",
     "version": "1.0.0-draft.1",
-    "description": "D3, diseño para E2 aislado. No representa una API implementada. Identidad productiva DEC-08 y transporte de medios dependen de validación."
+    "description": "D3, diseño para E2 aislado. El arnés C-006a implementa el subconjunto local de ofertas y operaciones de llamada documentado en la guía del laboratorio. La identidad productiva DEC-08 y el transporte de medios dependen de validación."
   },
   "servers": [
     {

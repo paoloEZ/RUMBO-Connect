@@ -7,6 +7,7 @@
   "packageManager": "npm@11.7.0",
   "scripts": {
     "start": "node laboratorio/crm/servidor.js",
+    "start:voz": "node laboratorio/voz/servidor.js",
     "test": "node --test",
     "validar:contratos": "node laboratorio/validar-contratos.js"
   },

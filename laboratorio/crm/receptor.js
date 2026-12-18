@@ -1,36 +1,18 @@
 import { randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 import { validador } from '../esquemas.js';
+import { enviarJson as enviar, idValido, leerCuerpoJson } from '../http.js';
 import { estadosTerminales, tipoLlamada, tipoVentana } from './almacen.js';
 import { linea, operadores, relojSistema } from './escenario.js';
 
 export const rutaEventos = '/v1/integraciones/connect/eventos';
 const validarEvento = validador('EventoConnect');
-const idValido = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/;
-const maximoCuerpo = 64 * 1024;
 
 const recursoPorTipo = {
   [tipoLlamada]: 'llamada_id',
   'connect.llamada.cierre_registrado.v1': 'cierre_id',
   'connect.artefacto.actualizado.v1': 'artefacto_id',
 };
-
-function enviar(respuesta, estado, cuerpo, tipo = 'application/json') {
-  respuesta.writeHead(estado, { 'Content-Type': tipo, 'Cache-Control': 'no-store' });
-  respuesta.end(JSON.stringify(cuerpo));
-}
-
-async function leerEvento(peticion) {
-  const partes = [];
-  let bytes = 0;
-  for await (const parte of peticion.iterator({ destroyOnReturn: false })) {
-    bytes += parte.length;
-    if (bytes > maximoCuerpo) throw new Error('Cuerpo demasiado grande');
-    partes.push(parte);
-  }
-  const texto = new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(partes));
-  return JSON.parse(texto);
-}
 
 function datosCoherentes(evento) {
   const { tipo, agregado_id: agregado, datos } = evento;
@@ -107,7 +89,7 @@ export function crearReceptor({ almacen, identidades, ahora = relojSistema }) {
 
     let evento;
     try {
-      evento = await leerEvento(peticion);
+      evento = await leerCuerpoJson(peticion);
     } catch {
       return problema(400, 'VALIDACION', 'Cuerpo JSON inválido o mayor que el límite local.');
     }

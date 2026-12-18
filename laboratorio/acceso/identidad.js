@@ -40,7 +40,7 @@ export function crearIdentidades({ clave, ahora = relojSistema }) {
       const datos = Buffer.from(JSON.stringify(credencial)).toString('base64url');
       return `lab1.${datos}.${firmar(datos)}`;
     },
-    verificar(cabecera, tipo) {
+    verificar(cabecera, tipo, instante = ahora().getTime()) {
       const token = /^Bearer +([^ ]+)$/i.exec(cabecera ?? '')?.[1];
       const partes = formato.exec(token ?? '');
       if (!partes) return null;
@@ -56,7 +56,6 @@ export function crearIdentidades({ clave, ahora = relojSistema }) {
       const atributos = perfil(tipo, credencial.sujeto);
       if (!atributos || credencial.emisor !== emisor || credencial.audiencia !== atributos.audiencia ||
           credencial.alcance !== atributos.alcance || credencial.organizacion !== atributos.organizacion) return null;
-      const instante = ahora().getTime();
       const { inicio, vence } = credencial;
       if (!Number.isSafeInteger(inicio) || !Number.isSafeInteger(vence) ||
           vence - inicio !== vidaMs || !(inicio <= instante && instante < vence)) return null;

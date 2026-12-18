@@ -4,7 +4,7 @@
 
 Node.js 24.11.0, npm 11.7.0 para el flujo local comprobado y SQLite mediante `node:sqlite`. El servidor HTTP y el ejecutor de pruebas vienen con Node. Un archivo SQLite permite confirmar la recepción y su proyección en una sola transacción, con restricciones de unicidad y sin instalar una base de datos aparte. `package-lock.json` fija Ajv, ajv-formats, Swagger Parser y sus dependencias transitivas. Node 24.11.0 emite un aviso experimental para SQLite.
 
-El código del laboratorio vive en `laboratorio/`, los contratos y fixtures en `contratos/` y el estado local en `datos/`, excluido de Git. Esta elección cubre C-003a, C-003b y C-003c. Las decisiones de medios y alojamiento corresponden a DEC-09.
+El código del laboratorio vive en `laboratorio/`, los contratos y fixtures en `contratos/` y el estado local en `datos/`, excluido de Git. Esta elección cubre C-003a, C-003b, C-003c y la simulación de C-006a. Las decisiones de medios y alojamiento corresponden a DEC-09.
 
 ## Windows con PowerShell
 
@@ -82,6 +82,37 @@ Cuando el receptor esté escuchando, repite el envío de PowerShell contra el mi
 
 El emisor local de C-003b genera credenciales `lab1` con HMAC-SHA-256 y una vigencia de 15 minutos. El receptor comprueba la firma, emisor, audiencia, sujeto, organización, alcance y vigencia antes de procesar una entrega o recuperar un acuse. Usa una clave generada para tu sesión de laboratorio. DEC-08 sigue abierto para identidad institucional.
 
-El comando `node laboratorio/acceso/emitir.js operador agente-a` emite una identidad personal con una audiencia diferente de la del receptor. El módulo de autorización aplica concesiones por actor, organización, línea, acción y vigencia. Ambas personas de `org-a` pueden aceptar en el escenario. Solo central tiene permiso para solicitar una salida. La prueba P04 comprueba un permiso de destinatario simulado que vence a las 10:05 UTC, cinco minutos antes de la concesión. La autorización devuelve una decisión para el futuro motor de llamadas. El timbrado y la asignación concurrente corresponden a C-006a.
+El comando `node laboratorio/acceso/emitir.js operador agente-a` emite una identidad personal con una audiencia diferente de la del receptor. El módulo de autorización aplica concesiones por actor, organización, línea, acción y vigencia. Ambas personas de `org-a` pueden aceptar en el escenario. Solo central tiene permiso para solicitar una salida. P04 comprueba un permiso de destinatario simulado que vence a las 10:05 UTC, cinco minutos antes de la concesión del escenario automatizado.
 
 Las decisiones de acceso autorizadas y denegadas se guardan en SQLite en `auditoria_acceso` con hora UTC, acción, resultado, correlación generada por el servidor y los identificadores verificados disponibles. El receptor devuelve la correlación de auditoría en la cabecera de respuesta `X-Correlation-ID`. La auditoría excluye el bearer, el cuerpo, el destinatario y las referencias de ámbito sin verificar. Para reproducir P01/P04 sin iniciar servicios ejecuta `node --test laboratorio/acceso/acceso.test.js`.
+
+## Voz simulada y ensayo X08
+
+C-006a implementa `GET /v1/operadores/me/ofertas`, la reserva de salida con `POST /v1/llamadas`, la consulta por identificador y los comandos de aceptación, finalización y cierre. La presencia se configura en el arnés. Solo se crean candidaturas para operadores presentes, libres y con concesión de aceptación vigente. Una asignación retira la oferta de ambas instantáneas y conserva las candidaturas originales para responder 409 al otro operador autorizado.
+
+El servidor lee el reloj dentro de la transacción de aceptación. El titular conserva la consulta y la finalización de su llamada cuando vence naturalmente la concesión original, siempre con una credencial personal vigente. El adaptador sintético confirma la conexión en el ensayo y el fin en el comando de finalización. Un cierre se admite durante el intervalo de cinco minutos contados desde el fin, con el límite superior excluido. Al intentar un control fuera de plazo, se registra el vencimiento del cierre pendiente. Ese intervalo corresponde al laboratorio y queda sujeto a DEC-05 para la integración institucional.
+
+En la base de voz, `auditoria_operacion` enlaza el resultado HTTP y la decisión de acceso de `auditoria_acceso` por `correlacion_id`. Indica si la decisión se basó en el permiso residual. Ambas filas se guardan en la misma transacción que la asignación, el cierre o el comando idempotente. Una falla de persistencia revierte la operación.
+
+Reproduce X08 con `node --test laboratorio/voz/x08.test.js`. P01 cubre organización, línea e identidad. E02 incluye tres carreras por HTTP, con una victoria forzada para cada perfil y una carrera libre, verificando un único titular, conflicto 409 y retiro de ofertas. P02 cubre el fin por el titular tras vencer la concesión, la denegación de una nueva salida y los límites del cierre. La evidencia es simulada. La variante externa está pendiente.
+
+Para inspeccionar manualmente una oferta de central y sede, arranca la API de voz en el puerto 8100. Elige una base nueva para cada ensayo y espera el mensaje de arranque antes de consultar. La base conserva las decisiones del ensayo. Cada arranque emite concesiones nuevas.
+
+```powershell
+Remove-Item Env:CRM_RELOJ_UTC -ErrorAction SilentlyContinue
+$env:LAB_IDENTIDAD_CLAVE = node laboratorio/acceso/emitir.js clave
+$env:VOZ_OFERTA_INICIAL = '1'
+$env:VOZ_SEDE_HABILITADA = '1'
+$env:VOZ_DB = "datos/voz-x08-$([guid]::NewGuid().ToString('N')).sqlite"
+Start-Process powershell.exe -WorkingDirectory (Get-Location).Path -ArgumentList '-NoExit', '-Command', 'npm.cmd run start:voz'
+```
+
+```powershell
+$central = node laboratorio/acceso/emitir.js operador agente-a
+$sede = node laboratorio/acceso/emitir.js operador agente-sede
+$uri = 'http://127.0.0.1:8100/v1/operadores/me/ofertas'
+Invoke-RestMethod -Uri $uri -Headers @{ Authorization = "Bearer $central" }
+Invoke-RestMethod -Uri $uri -Headers @{ Authorization = "Bearer $sede" }
+```
+
+En Docker, `docker run --rm rumbo-crm-e2:local npm test` ejecuta el mismo ensayo con reloj controlable.
