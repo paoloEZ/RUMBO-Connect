@@ -2,7 +2,7 @@
 
 Central institucional de WhatsApp integrada con CRM Rumbo. Administra líneas, llamadas y permisos temporales sin entregar credenciales de Meta a operadores.
 
-**Estado:** diseño D0–D6 para revisión, 11 diciembre 2026. El informe ejecutivo v0.2 conserva su versión. No existe aún un servicio de voz implementado. Marca de trabajo: Rumbo Conecta. Repositorio: `paoloEZ/RUMBO-Connect`; visibilidad autorizada: pública. Universidad anónima.
+**Estado:** diseño D0–D6 integrado y primeras fundaciones del laboratorio E2 disponibles. El informe ejecutivo v0.2 conserva su versión. Marca de trabajo «Rumbo Conecta», repositorio público `paoloEZ/RUMBO-Connect` y universidad anónima.
 
 ## Alcance inicial
 
@@ -24,7 +24,7 @@ El CRM es dueño de la ficha y oportunidades; Conecta, de las sesiones de comuni
 
 ## Desarrollo
 
-Este paquete no instala ni ejecuta servidores. El stack y las dependencias de voz se fijarán después de E2. No hay credenciales ni datos reales en este repositorio. La ausencia de LICENSE es deliberada: no se ha decidido una licencia de distribución.
+La [guía del laboratorio](docs/laboratorio.md) describe cómo ejecutar el receptor del CRM simulado y comprobar los contratos desde Windows con PowerShell o Docker. Los escenarios y las identidades son sintéticos. La licencia de distribución sigue pendiente.
 
 ## Informe ejecutivo
 

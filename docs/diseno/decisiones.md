@@ -18,3 +18,7 @@ Las ADR-001 a ADR-005 en [arquitectura](../arquitectura.md) describen alternativ
 | DEC-10 | Confirmar licencia y marca definitiva para distribución. | Titular del proyecto antes de reutilización comercial | Conservar marca provisional y registrar decisión antes de distribuir. |
 
 Para cambiar un estado, registrar fecha, rol que aprueba, alternativa elegida, alcance, evidencia publicable y documentos afectados. Las aprobaciones privadas se referencian por identificador de acta. Los secretos y las actas con datos personales se custodian fuera del repositorio.
+
+## Elección técnica provisional del laboratorio · 15 de diciembre de 2026
+
+Implementación eligió Node.js 24.11.0 y SQLite para C-003a, con Ajv y Swagger Parser para C-003c. SQLite permite persistir evento y proyección atómicamente en un archivo local. Node incluye HTTP, SQLite y un ejecutor de pruebas, lo que reduce la instalación en Windows. Las versiones, la justificación y los comandos están en la [guía del laboratorio](../laboratorio.md). DEC-09 sigue pendiente de los ensayos de medios.

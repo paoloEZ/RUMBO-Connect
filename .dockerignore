@@ -1,0 +1,10 @@
+.git
+node_modules
+datos
+.env*
+secrets
+recordings
+transcripts
+backups
+*.pem
+*.key

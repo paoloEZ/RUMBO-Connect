@@ -1,6 +1,6 @@
 # Contrato v1 propuesto · laboratorio E2
 
-[API Connect](openapi-connect.json) · [receptor de CRM simulado](openapi-crm-simulado.json) · [JSON Schema 2020-12](esquemas/componentes.schema.json) · [índice de fixtures](ejemplos/indice.json). OpenAPI 3.1 define cuerpos, respuestas, cabeceras y seguridad por operación. Los hosts locales son direcciones de referencia para un futuro arnés. Ambos contratos están en revisión.
+[API Connect](openapi-connect.json) · [receptor de CRM simulado](openapi-crm-simulado.json) · [JSON Schema 2020-12](esquemas/componentes.schema.json) · [índice de fixtures](ejemplos/indice.json). OpenAPI 3.1 define cuerpos, respuestas, cabeceras y seguridad por operación. El CRM simulado escucha en `127.0.0.1:8200` con la configuración local por defecto. El host de Connect es de referencia. Ambos contratos están en revisión.
 
 ## Reproducir la interacción
 
@@ -21,4 +21,4 @@ Usar TLS en cada conexión externa. Derivar el ámbito de la identidad autentica
 - Ante 401 renovar la identidad si corresponde. Ante 403 o 422 detener la repetición y corregir autorización o contrato. Una versión mayor desconocida se rechaza o aísla, preservando la evidencia para revisión. El [ejemplo con versión incompatible](ejemplos/09-version-invalida.json) debe fallar la validación.
 - Un cambio incompatible de campos, significado o enumeraciones requiere una versión nueva en paralelo y fixtures para ambos consumidores. Los objetos v1 rechazan propiedades adicionales. Acordar ampliaciones con ambos consumidores antes de emitirlas.
 
-Para verificar el paquete, validar cada entrada de ejemplos/indice.json contra la definición allí indicada y comparar con su veredicto. Resolver las referencias locales de ambos OpenAPI desde el directorio del archivo. En E2 probar además permisos, orden temporal y concurrencia, que necesitan un servidor y reloj controlable.
+Desde la raíz, ejecuta `npm.cmd ci` y `npm.cmd run validar:contratos` en PowerShell. El comando valida ambos OpenAPI, resuelve sus referencias locales y compara todos los fixtures con el veredicto dado en el índice. Consulta la [guía del laboratorio](../docs/laboratorio.md) para instalar las versiones fijadas o ejecutar el mismo comando en Docker.
