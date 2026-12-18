@@ -7,6 +7,6 @@ RUN npm ci --no-audit --no-fund
 COPY --chown=node:node contratos ./contratos
 COPY --chown=node:node laboratorio ./laboratorio
 RUN mkdir datos
-EXPOSE 8200
+EXPOSE 8100 8200
 ENV CRM_HOST=0.0.0.0
 CMD ["npm", "start"]

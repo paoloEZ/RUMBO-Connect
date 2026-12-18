@@ -1,20 +1,12 @@
-import { createHash } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { prepararAuditoria } from '../acceso/auditoria.js';
+import { huellaJson } from '../huella.js';
 
 export const tipoLlamada = 'connect.llamada.actualizada.v1';
 export const tipoVentana = 'connect.ventana_mensajeria.actualizada.v1';
 export const estadosTerminales = new Set(['finalizada', 'fallida']);
-
-function huellaEvento(evento) {
-  const normalizado = JSON.stringify(evento, (_, valor) =>
-    valor !== null && typeof valor === 'object' && !Array.isArray(valor)
-      ? Object.fromEntries(Object.entries(valor).sort(([a], [b]) => (a < b ? -1 : Number(a > b))))
-      : valor);
-  return createHash('sha256').update(normalizado).digest('hex');
-}
 
 export function abrirAlmacen(ruta) {
   if (ruta !== ':memory:') mkdirSync(dirname(ruta), { recursive: true });
@@ -85,7 +77,7 @@ export function abrirAlmacen(ruta) {
     const flujo = [organizacion, origen, tipo, agregado];
     const previo = porEvento.get(organizacion, origen, id);
     const entrega = porClave.get(organizacion, origen, clave);
-    const huella = huellaEvento(evento);
+    const huella = huellaJson(evento);
     const rechazar = (codigo) => {
       conflicto.run(organizacion, codigo, recibidoEn);
       return { codigo };

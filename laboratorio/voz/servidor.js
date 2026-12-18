@@ -1,0 +1,22 @@
+import { randomUUID } from 'node:crypto';
+import { mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { crearIdentidades } from '../acceso/identidad.js';
+import { escenarioAcceso } from '../acceso/escenario.js';
+import { crearApiVoz } from './api.js';
+import { crearMotorVoz } from './motor.js';
+
+const identidades = crearIdentidades({ clave: process.env.LAB_IDENTIDAD_CLAVE });
+const ruta = process.env.VOZ_DB ?? 'datos/voz-simulada.sqlite';
+if (ruta !== ':memory:') mkdirSync(dirname(ruta), { recursive: true });
+const db = new DatabaseSync(ruta);
+const presentes = new Set(['agente-a']);
+if (process.env.VOZ_SEDE_HABILITADA === '1') presentes.add('agente-sede');
+const escenario = escenarioAcceso(Date.now());
+for (const concesion of escenario.concesiones) concesion.concesion_id = randomUUID();
+const motor = crearMotorVoz({ db, identidades, presentes, ...escenario });
+if (process.env.VOZ_OFERTA_INICIAL === '1') motor.ofrecerEntrada();
+const api = crearApiVoz(motor);
+api.on('close', () => db.close());
+api.listen(8100, process.env.VOZ_HOST ?? '127.0.0.1', () => console.log('Voz simulada escuchando en el puerto 8100.'));
