@@ -14,6 +14,8 @@
 
 Usar TLS en cada conexión externa. Derivar el ámbito de la identidad autenticada. El simulador recibe un evento en POST /v1/integraciones/connect/eventos y Connect recibe eventos del simulador en POST /v1/integraciones/crm/eventos. Enviar Idempotency-Key estable de 16–128 caracteres por intención, por ejemplo `entrega-evt-llamada-00003`. Conservarla al reintentar. X-Correlation-ID permite seguir una interacción sin incluir datos de la ficha. Las credenciales de operador y de servicio tienen audiencias y alcances separados.
 
+En el laboratorio, usa el [emisor local](../docs/laboratorio.md#identidad-permisos-y-auditoría-del-laboratorio) para las credenciales de servicio. El formato de la credencial institucional queda sujeto a DEC-08.
+
 - Validar esquema y reglas entre campos antes de modificar estado. Verificar correspondencia de agregado con el recurso de datos y organización de la credencial con el sobre. Tiempo de fin posterior a inicio y conexión. Una ventana aplicable requiere causa válida y vencimiento consistente. En caso de contacto fusionado, comprobar destino antes de vincular.
 - Detectar duplicados por organización, origen y evento_id con huella de cuerpo normalizado. Una intención repetida con contenido diferente devuelve 409 y se audita. Para comandos, incluir actor, ámbito y operación en la clave de deduplicación. Revalidar acceso actual incluso al repetir la respuesta.
 - Registrar cambio local y evento pendiente juntos. Acusar 202 una vez persistidos el evento recibido y la proyección asociada (o su situación de conciliación). 200 identifica repetición idéntica. Un evento terminal puede llegar antes de la conexión. Conservar la versión más reciente y registrar huecos de secuencia para reconciliación sin duplicar el historial.

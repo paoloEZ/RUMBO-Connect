@@ -22,3 +22,5 @@ Para cambiar un estado, registrar fecha, rol que aprueba, alternativa elegida, a
 ## Elección técnica provisional del laboratorio · 15 de diciembre de 2026
 
 Implementación eligió Node.js 24.11.0 y SQLite para C-003a, con Ajv y Swagger Parser para C-003c. SQLite permite persistir evento y proyección atómicamente en un archivo local. Node incluye HTTP, SQLite y un ejecutor de pruebas, lo que reduce la instalación en Windows. Las versiones, la justificación y los comandos están en la [guía del laboratorio](../laboratorio.md). DEC-09 sigue pendiente de los ensayos de medios.
+
+El 18 de diciembre de 2026, C-003b añadió un emisor local con credenciales sintéticas HMAC y audiencias separadas. La política de prueba distingue la concesión del operador del permiso simulado del destinatario. Esta elección permite controlar su vencimiento con un reloj de prueba y auditar decisiones sin guardar credenciales. La decisión institucional DEC-08 sigue pendiente.

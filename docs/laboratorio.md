@@ -4,7 +4,7 @@
 
 Node.js 24.11.0, npm 11.7.0 para el flujo local comprobado y SQLite mediante `node:sqlite`. El servidor HTTP y el ejecutor de pruebas vienen con Node. Un archivo SQLite permite confirmar la recepción y su proyección en una sola transacción, con restricciones de unicidad y sin instalar una base de datos aparte. `package-lock.json` fija Ajv, ajv-formats, Swagger Parser y sus dependencias transitivas. Node 24.11.0 emite un aviso experimental para SQLite.
 
-El código del laboratorio vive en `laboratorio/`, los contratos y fixtures en `contratos/` y el estado local en `datos/`, excluido de Git. Esta elección cubre C-003a y C-003c. Las decisiones de medios y alojamiento corresponden a DEC-09.
+El código del laboratorio vive en `laboratorio/`, los contratos y fixtures en `contratos/` y el estado local en `datos/`, excluido de Git. Esta elección cubre C-003a, C-003b y C-003c. Las decisiones de medios y alojamiento corresponden a DEC-09.
 
 ## Windows con PowerShell
 
@@ -20,21 +20,23 @@ npm.cmd test
 
 El validador trabaja con archivos locales. Comprueba ambos OpenAPI 3.1 con resolución de referencias, compila todas las definiciones JSON Schema 2020-12 con validación de formatos y compara cada fixture con su veredicto esperado. El fixture 09 debe resultar inválido. Cualquier discrepancia devuelve un código distinto de cero.
 
-Para arrancar el receptor con reloj fijo en UTC, ejecuta en una terminal de PowerShell:
+Para arrancar el receptor con reloj fijo en UTC, genera una clave aleatoria y un bearer de servicio sintético. El proceso hijo hereda la clave y el reloj. Ejecuta desde PowerShell en la raíz del repositorio:
 
 ```powershell
 $env:CRM_RELOJ_UTC = '2027-01-01T10:03:00Z'
-npm.cmd start
+$env:LAB_IDENTIDAD_CLAVE = node laboratorio/acceso/emitir.js clave
+$token = node laboratorio/acceso/emitir.js servicio connect-org-a
+Start-Process powershell.exe -WorkingDirectory (Get-Location).Path -ArgumentList '-NoExit', '-Command', 'npm.cmd start'
 ```
 
 Por defecto escucha en `127.0.0.1:8200` y guarda el estado en `datos/crm-simulado.sqlite`. `CRM_DB` permite elegir otro archivo para repetir una prueba desde cero. Sin `CRM_RELOJ_UTC`, el acuse usa el reloj del sistema. Las pruebas inyectan y avanzan el reloj en memoria.
 
-En otra terminal, desde la raíz, envía la llamada terminada dos veces:
+Cuando la ventana del receptor indique que está escuchando, envía la llamada terminada dos veces desde la terminal en la que generaste el bearer:
 
 ```powershell
 $uri = 'http://127.0.0.1:8200/v1/integraciones/connect/eventos'
 $cabeceras = @{
-  Authorization = 'Bearer lab-connect-org-a'
+  Authorization = "Bearer $token"
   'Idempotency-Key' = 'entrega-evt-llamada-00003'
   'X-Correlation-ID' = 'ensayo-local'
 }
@@ -59,15 +61,27 @@ Usa contenedores Linux. La imagen fija el digest de Node.js 24.11.0 sobre Debian
 docker build -t rumbo-crm-e2:local .
 docker run --rm rumbo-crm-e2:local npm run validar:contratos
 docker run --rm rumbo-crm-e2:local npm test
+$env:CRM_RELOJ_UTC = '2027-01-01T10:03:00Z'
+$env:LAB_IDENTIDAD_CLAVE = docker run --rm rumbo-crm-e2:local node laboratorio/acceso/emitir.js clave
+$token = docker run --rm -e LAB_IDENTIDAD_CLAVE -e CRM_RELOJ_UTC rumbo-crm-e2:local node laboratorio/acceso/emitir.js servicio connect-org-a
 docker volume create rumbo-crm-e2-datos
-docker run --rm --name rumbo-crm-e2 -p 127.0.0.1:8200:8200 --mount type=volume,source=rumbo-crm-e2-datos,target=/app/datos -e CRM_RELOJ_UTC=2027-01-01T10:03:00Z rumbo-crm-e2:local
+docker run -d --rm --name rumbo-crm-e2 -p 127.0.0.1:8200:8200 --mount type=volume,source=rumbo-crm-e2-datos,target=/app/datos -e LAB_IDENTIDAD_CLAVE -e CRM_RELOJ_UTC rumbo-crm-e2:local
+docker logs rumbo-crm-e2
 ```
 
-Repite el envío de PowerShell contra el mismo puerto. El volumen conserva el estado cuando el contenedor termina. Si ya usaste ese volumen, el evento anterior seguirá registrado.
+Cuando el receptor esté escuchando, repite el envío de PowerShell contra el mismo puerto. Usa `docker stop rumbo-crm-e2` al concluir. El volumen conserva el estado al detener el contenedor. Si ya usaste ese volumen, el evento anterior seguirá registrado.
 
 ## Comportamiento del receptor
 
-- `org-a` posee `linea-a` y cuenta con `agente-a`. `org-b` cuenta con `agente-b` y queda fuera de la línea de prueba. Las identidades fijas `lab-connect-org-a` y `lab-connect-org-b` representan servicios del laboratorio con ámbito de entrega al receptor. Los operadores no son credenciales de servicio. Publica el puerto solo en loopback.
+- `org-a` posee `linea-a` y cuenta con `agente-a` en central y `agente-sede` en sede. `agente-b`, de `org-b`, queda fuera de la línea de prueba. `connect-org-a` y `connect-org-b` son los sujetos de servicio del laboratorio. Publica el puerto solo en loopback.
 - El receptor valida identidad, organización, línea y operador cuando el evento lo identifica. Después de validar el cuerpo y sus invariantes, persiste el evento y su proyección en una transacción. Repite el acuse original con estado de duplicado para cuerpos equivalentes, aunque cambie el orden de propiedades JSON, y devuelve 409 para la reutilización incompatible de un identificador o una clave.
 - La vista `historial` conserva una fila por llamada terminal. Las proyecciones preservan la secuencia más reciente por organización, origen, tipo y agregado, y el historial indica huecos de secuencia. La ventana de mensajería queda en una proyección separada. Las restantes variantes v1 se conservan como metadatos de eventos, sin ejecutar acciones de cierre, captura o permiso de proveedor.
 - La evidencia local cubre la terminación, la repetición y el aislamiento del receptor. La aceptación completa de E01 y P01 se registra en sus tareas posteriores según el [backlog](diseno/implementacion.md).
+
+## Identidad, permisos y auditoría del laboratorio
+
+El emisor local de C-003b genera credenciales `lab1` con HMAC-SHA-256 y una vigencia de 15 minutos. El receptor comprueba la firma, emisor, audiencia, sujeto, organización, alcance y vigencia antes de procesar una entrega o recuperar un acuse. Usa una clave generada para tu sesión de laboratorio. DEC-08 sigue abierto para identidad institucional.
+
+El comando `node laboratorio/acceso/emitir.js operador agente-a` emite una identidad personal con una audiencia diferente de la del receptor. El módulo de autorización aplica concesiones por actor, organización, línea, acción y vigencia. Ambas personas de `org-a` pueden aceptar en el escenario. Solo central tiene permiso para solicitar una salida. La prueba P04 comprueba un permiso de destinatario simulado que vence a las 10:05 UTC, cinco minutos antes de la concesión. La autorización devuelve una decisión para el futuro motor de llamadas. El timbrado y la asignación concurrente corresponden a C-006a.
+
+Las decisiones de acceso autorizadas y denegadas se guardan en SQLite en `auditoria_acceso` con hora UTC, acción, resultado, correlación generada por el servidor y los identificadores verificados disponibles. El receptor devuelve la correlación de auditoría en la cabecera de respuesta `X-Correlation-ID`. La auditoría excluye el bearer, el cuerpo, el destinatario y las referencias de ámbito sin verificar. Para reproducir P01/P04 sin iniciar servicios ejecuta `node --test laboratorio/acceso/acceso.test.js`.

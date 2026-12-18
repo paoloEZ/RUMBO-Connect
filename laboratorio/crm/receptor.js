@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 import { validador } from '../esquemas.js';
 import { estadosTerminales, tipoLlamada, tipoVentana } from './almacen.js';
-import { autenticar, linea, operadores, relojSistema } from './escenario.js';
+import { linea, operadores, relojSistema } from './escenario.js';
 
 export const rutaEventos = '/v1/integraciones/connect/eventos';
 const validarEvento = validador('EventoConnect');
@@ -61,7 +61,7 @@ function autorizado(identidad, evento) {
     operadores[operador].organizacion === organizacion && operadores[operador].linea === linea.id);
 }
 
-export function crearReceptor({ almacen, ahora = relojSistema }) {
+export function crearReceptor({ almacen, identidades, ahora = relojSistema }) {
   return createServer(async (peticion, respuesta) => {
     const [cabeceraCorrelacion] = peticion.headersDistinct['x-correlation-id'] ?? [];
     let correlacion = idValido.test(cabeceraCorrelacion ?? '') ? cabeceraCorrelacion : randomUUID();
@@ -73,15 +73,30 @@ export function crearReceptor({ almacen, ahora = relojSistema }) {
     if (peticion.url?.split('?')[0] !== rutaEventos || peticion.method !== 'POST') {
       return problema(404, 'NO_ENCONTRADO', 'Ruta desconocida.');
     }
-    const identidad = autenticar(peticion.headers.authorization);
-    if (!identidad || peticion.headersDistinct.authorization.length !== 1) {
+    let identidad = peticion.headersDistinct.authorization?.length === 1
+      ? identidades.verificar(peticion.headers.authorization, 'servicio')
+      : null;
+    const correlacionAuditoria = randomUUID();
+    const auditar = (codigo, lineaId = null) => {
+      almacen.auditar({
+        tipo: 'servicio', identidad, lineaId, accion: 'eventos:entregar',
+        instante: ahora().toISOString(), correlacionId: correlacionAuditoria, codigo,
+      });
+      respuesta.setHeader('X-Correlation-ID', correlacionAuditoria);
+    };
+    const denegar = (estado, codigo, mensaje) => {
+      try {
+        auditar(codigo);
+      } catch {
+        return problema(503, 'PROVEEDOR_NO_DISPONIBLE', 'Almacenamiento del simulador no disponible.');
+      }
+      return problema(estado, codigo, mensaje);
+    };
+    const exigirIdentidad = () => {
       respuesta.setHeader('WWW-Authenticate', 'Bearer');
-      return problema(401, 'NO_AUTENTICADO', 'Identidad de servicio requerida.');
-    }
-    if (identidad.emisor !== 'connect' || identidad.audiencia !== 'crm-simulado' ||
-        identidad.alcance !== 'eventos:entregar') {
-      return problema(403, 'NO_AUTORIZADO', 'Entrega fuera del ámbito autorizado.');
-    }
+      return denegar(401, 'NO_AUTENTICADO', 'Identidad de servicio requerida.');
+    };
+    if (!identidad) return exigirIdentidad();
     const claves = peticion.headersDistinct['idempotency-key'];
     const tipoContenido = peticion.headers['content-type']?.split(';')[0].trim().toLowerCase();
     if (claves?.length !== 1 || claves[0].length < 16 || claves[0].length > 128 ||
@@ -96,19 +111,22 @@ export function crearReceptor({ almacen, ahora = relojSistema }) {
     } catch {
       return problema(400, 'VALIDACION', 'Cuerpo JSON inválido o mayor que el límite local.');
     }
+    identidad = identidades.verificar(peticion.headers.authorization, 'servicio');
+    if (!identidad) return exigirIdentidad();
     if (typeof evento?.organizacion_id === 'string' && evento.organizacion_id !== identidad.organizacion) {
-      return problema(403, 'NO_AUTORIZADO', 'Entrega fuera del ámbito autorizado.');
+      return denegar(403, 'NO_AUTORIZADO', 'Entrega fuera del ámbito autorizado.');
     }
     if (typeof evento?.version_contrato === 'string' && evento.version_contrato !== '1.0') {
       return problema(422, 'CONTRATO_NO_SOPORTADO', 'Versión del contrato no admitida.');
     }
     if (!validarEvento(evento)) return problema(422, 'VALIDACION', 'El evento no cumple el contrato v1.');
     if (!cabeceraCorrelacion) correlacion = evento.correlacion_id;
-    if (!autorizado(identidad, evento)) return problema(403, 'NO_AUTORIZADO', 'Entrega fuera del ámbito autorizado.');
+    if (!autorizado(identidad, evento)) return denegar(403, 'NO_AUTORIZADO', 'Entrega fuera del ámbito autorizado.');
     if (!datosCoherentes(evento)) return problema(422, 'VALIDACION', 'Los datos del evento son inconsistentes.');
 
     let resultado;
     try {
+      auditar('AUTORIZADO', linea.id);
       resultado = almacen.recibir(evento, claves[0], ahora().toISOString());
     } catch {
       return problema(503, 'PROVEEDOR_NO_DISPONIBLE', 'Almacenamiento del simulador no disponible.');
