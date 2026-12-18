@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { prepararAuditoria } from '../acceso/auditoria.js';
 
 export const tipoLlamada = 'connect.llamada.actualizada.v1';
 export const tipoVentana = 'connect.ventana_mensajeria.actualizada.v1';
@@ -111,6 +112,7 @@ export function abrirAlmacen(ruta) {
   }
 
   return {
+    auditar: prepararAuditoria(db),
     recibir(evento, clave, recibidoEn) {
       db.exec('BEGIN IMMEDIATE');
       try {

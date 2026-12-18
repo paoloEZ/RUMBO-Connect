@@ -9,6 +9,7 @@ import { directorioContratos, leerJson, validador } from '../esquemas.js';
 import { abrirAlmacen } from './almacen.js';
 import { relojControlable } from './escenario.js';
 import { crearReceptor, rutaEventos } from './receptor.js';
+import { crearIdentidades, generarClave } from '../acceso/identidad.js';
 
 const fixture = (archivo) => leerJson(new URL(`ejemplos/${archivo}.json`, directorioContratos));
 const fin = fixture('05-fin');
@@ -20,7 +21,8 @@ async function preparar(t) {
   const ruta = join(directorio, 'crm.sqlite');
   const almacen = abrirAlmacen(ruta);
   const reloj = relojControlable(relojInicial);
-  const servidor = crearReceptor({ almacen, ahora: reloj.ahora });
+  const identidades = crearIdentidades({ clave: generarClave(), ahora: reloj.ahora });
+  const servidor = crearReceptor({ almacen, identidades, ahora: reloj.ahora });
   t.after(async () => {
     await new Promise((resolver, rechazar) =>
       servidor.close((error) => error ? rechazar(error) : resolver()));
@@ -33,15 +35,9 @@ async function preparar(t) {
 
   return {
     reloj,
-    consultar(sql) {
-      const lectura = new DatabaseSync(ruta, { readOnly: true });
-      try {
-        return lectura.prepare(sql).all();
-      } finally {
-        lectura.close();
-      }
-    },
-    async enviar(evento, { token = 'lab-connect-org-a', idempotencia = clave } = {}) {
+    emitir: identidades.emitir,
+    consultar,
+    async enviar(evento, { token = identidades.emitir('servicio', 'connect-org-a'), idempotencia = clave } = {}) {
       const respuesta = await fetch(url, {
         method: 'POST',
         headers: {
@@ -56,9 +52,23 @@ async function preparar(t) {
       const validar = validador(respuesta.ok ? 'AcuseEvento' : 'Problema');
       assert.ok(validar(cuerpo), JSON.stringify(validar.errors));
       assert.equal(respuesta.headers.get('content-type'), respuesta.ok ? 'application/json' : 'application/problem+json');
+      const idAuditoria = respuesta.headers.get('x-correlation-id');
+      if (respuesta.ok || respuesta.status === 401 || respuesta.status === 403) {
+        assert.match(idAuditoria, /^[0-9a-f-]{36}$/);
+        assert.equal(consultar('SELECT 1 FROM auditoria_acceso WHERE correlacion_id = ?', idAuditoria).length, 1);
+      }
       return { estado: respuesta.status, cuerpo };
     },
   };
+
+  function consultar(sql, ...parametros) {
+    const lectura = new DatabaseSync(ruta, { readOnly: true });
+    try {
+      return lectura.prepare(sql).all(...parametros);
+    } finally {
+      lectura.close();
+    }
+  }
 }
 
 test('llamada terminada, historial persistido y ventana separada', async (t) => {
@@ -113,11 +123,11 @@ test('duplicados concurrentes conservan un evento, una fila y el acuse original'
 
 test('organización, línea e identidad de operador se verifican antes de escribir o acusar', async (t) => {
   const lab = await preparar(t);
-  const orgB = { token: 'lab-connect-org-b' };
+  const orgB = { token: lab.emitir('servicio', 'connect-org-b') };
   const denegado = await lab.enviar(fin, orgB);
   assert.equal(denegado.estado, 403);
   assert.equal((await lab.enviar({ ...fin, organizacion_id: 'org-b' }, orgB)).estado, 403);
-  assert.equal((await lab.enviar(fin, { token: 'agente-a' })).estado, 401);
+  assert.equal((await lab.enviar(fin, { token: lab.emitir('operador', 'agente-a') })).estado, 401);
   assert.equal((await lab.enviar({ ...fin, datos: { ...fin.datos, operador_id: 'agente-b' } })).estado, 403);
   assert.equal(lab.consultar('SELECT COUNT(*) AS filas FROM eventos')[0].filas, 0);
   assert.equal((await lab.enviar(fin)).estado, 202);
@@ -133,4 +143,20 @@ test('rechaza versión, agregado y tiempos inválidos antes de persistir', async
   assert.equal((await lab.enviar(fecha)).estado, 422);
   assert.equal((await lab.enviar(fin, { idempotencia: 'corta' })).estado, 400);
   assert.equal(lab.consultar('SELECT COUNT(*) AS filas FROM eventos')[0].filas, 0);
+});
+
+test('el servicio audita y vuelve a validar la vigencia antes de devolver un acuse duplicado', async (t) => {
+  const lab = await preparar(t);
+  const token = lab.emitir('servicio', 'connect-org-a');
+  assert.equal((await lab.enviar(fin, { token })).estado, 202);
+  lab.reloj.avanzar(15 * 60_000);
+  assert.equal((await lab.enviar(fin, { token })).estado, 401);
+  assert.equal((await lab.enviar(fin)).estado, 200);
+  const registros = lab.consultar('SELECT actor_id, linea_id, codigo FROM auditoria_acceso ORDER BY rowid');
+  assert.deepEqual(registros.map((fila) => ({ ...fila })), [
+    { actor_id: 'connect-org-a', linea_id: 'linea-a', codigo: 'AUTORIZADO' },
+    { actor_id: null, linea_id: null, codigo: 'NO_AUTENTICADO' },
+    { actor_id: 'connect-org-a', linea_id: 'linea-a', codigo: 'AUTORIZADO' },
+  ]);
+  assert.equal(lab.consultar('SELECT COUNT(*) AS filas FROM historial')[0].filas, 1);
 });
