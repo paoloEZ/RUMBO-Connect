@@ -137,3 +137,17 @@ Las pruebas usan el contrato v1, reloj UTC controlado, captura apagada y bases S
 | X10 · Almacenamiento no disponible | Una falla inyectada al escribir la proyección devuelve 503 y revierte evento, clave y proyección. Retirada la falla, el reintento devuelve 202 y la siguiente repetición devuelve 200. El historial de llamada conserva una fila y la ventana queda registrada por separado. |
 
 El ensayo cubre el receptor simulado y la recuperación del mismo archivo después de reiniciar. La entrega del adaptador corresponde a C-007b y la restauración desde una copia se mide por separado en R02.
+
+## X11 simulado · Historial con captura apagada
+
+El ensayo levanta la API de voz y el receptor CRM en loopback con un reloj UTC controlado y bases SQLite separadas. Crea una llamada sintética, la acepta por HTTP, confirma la conexión en el motor simulado, la finaliza y registra el cierre por HTTP. El arnés entrega cinco instantáneas del motor al receptor mediante eventos v1, con el identificador original de la llamada y una clave de entrega estable por evento.
+
+La prueba verifica que el historial esté vacío antes del fin y conserve una actividad después de finalizar, cerrar y repetir el último evento. Comprueba que la actividad corresponda a la última proyección, con el mismo identificador, titular y contacto sintético, resultado técnico completado y cierre completado. Comprueba también que `captura.audio` y `captura.transcripcion` sean falsos en todas las instantáneas y que el receptor solo haya registrado eventos de llamada. El reenvío debe devolver 200 con el instante de recepción original.
+
+```powershell
+node --test laboratorio/voz/x11.test.js
+docker build -t rumbo-crm-e2:local .
+docker run --rm rumbo-crm-e2:local node --test laboratorio/voz/x11.test.js
+```
+
+Este ensayo aporta evidencia de DEC-03 en la variante simulada de X11. La entrega se realiza desde el arnés local. El adaptador de entrega y reconciliación corresponde a C-007b y la variante externa se verifica por separado.

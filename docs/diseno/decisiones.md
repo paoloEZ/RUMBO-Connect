@@ -28,3 +28,5 @@ El 18 de diciembre de 2026, C-003b añadió un emisor local con credenciales sin
 Para C-006a se aplicó el perfil de laboratorio de DOM-05. El cierre vence cinco minutos después del fin confirmado por el adaptador sintético. La revalidación y la asignación se ejecutan dentro de una transacción SQLite, con la decisión y su resultado en auditoría. El plazo institucional sigue sujeto a DEC-05.
 
 Para C-007a se prueba el límite de persistencia del receptor en dos puntos. Un fallo previo al `COMMIT` revierte evento, clave y proyección. Una caída posterior al `COMMIT` permite reconocer el reenvío como duplicado tras abrir el mismo archivo. Los fallos se inyectan en pruebas locales. El conteo de ventanas usa una vista de evidencia aplicable simulada separada del historial de llamadas.
+
+X11 en su variante simulada comprueba DEC-03 con captura apagada. El arnés entrega al receptor las instantáneas del motor local mediante el contrato v1 y coteja una actividad de historial tras repetir el evento. El adaptador de C-007b y las decisiones institucionales sobre captura se conservan como trabajo posterior.
