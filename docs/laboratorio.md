@@ -4,7 +4,7 @@
 
 Node.js 24.11.0, npm 11.7.0 para el flujo local comprobado y SQLite mediante `node:sqlite`. El servidor HTTP y el ejecutor de pruebas vienen con Node. Un archivo SQLite permite confirmar la recepción y su proyección en una sola transacción, con restricciones de unicidad y sin instalar una base de datos aparte. `package-lock.json` fija Ajv, ajv-formats, Swagger Parser y sus dependencias transitivas. Node 24.11.0 emite un aviso experimental para SQLite.
 
-El código del laboratorio vive en `laboratorio/`, los contratos y fixtures en `contratos/` y el estado local en `datos/`, excluido de Git. Esta elección cubre C-003a, C-003b, C-003c y la simulación de C-006a. Las decisiones de medios y alojamiento corresponden a DEC-09.
+El código del laboratorio vive en `laboratorio/`, los contratos y fixtures en `contratos/` y el estado local en `datos/`, excluido de Git. Esta elección cubre C-003a, C-003b, C-003c y las pruebas simuladas de C-006a y C-007a. Las decisiones de medios y alojamiento corresponden a DEC-09.
 
 ## Windows con PowerShell
 
@@ -116,3 +116,24 @@ Invoke-RestMethod -Uri $uri -Headers @{ Authorization = "Bearer $sede" }
 ```
 
 En Docker, `docker run --rm rumbo-crm-e2:local npm test` ejecuta el mismo ensayo con reloj controlable.
+
+## Recuperación del receptor y ensayo E01
+
+Desde la raíz, ejecuta los casos del receptor en PowerShell o Docker Desktop:
+
+```powershell
+node --test laboratorio/crm/receptor.test.js laboratorio/crm/recuperacion.test.js
+docker build -t rumbo-crm-e2:local .
+docker run --rm rumbo-crm-e2:local node --test laboratorio/crm/receptor.test.js laboratorio/crm/recuperacion.test.js
+```
+
+Las pruebas usan el contrato v1, reloj UTC controlado, captura apagada y bases SQLite temporales. El reintento conserva el evento y la clave de entrega.
+
+| Escenario | Observación comprobada |
+| --- | --- |
+| X07 · Fin antes de inicio y conexión | Después de recibir las secuencias 3, 2 y 1, quedan tres eventos distintos y una interacción final. El indicador de secuencias pendientes pasa de 1 a 0. Se conserva el titular y se rechaza una actualización posterior que quiera reabrir la llamada. |
+| E01 · Ventana separada | La vista `ventanas_aplicables_simuladas` cuenta la última proyección por agregado si la evidencia es aplicable y simulada. Una llamada, una entrega duplicada y un evento anterior fuera de orden dejan el conteo igual. La vista describe evidencia y el reloj determina su vigencia. |
+| X07 · Caída tras confirmar SQLite | El consumidor de prueba sale después del `COMMIT` y antes de enviar el acuse HTTP. Al iniciar otro proceso con el mismo archivo, el mismo envío devuelve 200 con la fecha de recepción original. Se conservan un evento, una clave y una interacción de historial. |
+| X10 · Almacenamiento no disponible | Una falla inyectada al escribir la proyección devuelve 503 y revierte evento, clave y proyección. Retirada la falla, el reintento devuelve 202 y la siguiente repetición devuelve 200. El historial de llamada conserva una fila y la ventana queda registrada por separado. |
+
+El ensayo cubre el receptor simulado y la recuperación del mismo archivo después de reiniciar. La entrega del adaptador corresponde a C-007b y la restauración desde una copia se mide por separado en R02.

@@ -58,6 +58,11 @@ export function abrirAlmacen(ruta) {
         ) < p.secuencia) AS secuencias_pendientes
       FROM proyecciones p
       WHERE p.tipo = '${tipoLlamada}' AND json_extract(p.datos, '$.estado') IN ('finalizada', 'fallida');
+    CREATE VIEW IF NOT EXISTS ventanas_aplicables_simuladas AS
+      SELECT organizacion, agregado AS ventana_id, secuencia, datos
+      FROM proyecciones
+      WHERE tipo = '${tipoVentana}' AND json_extract(datos, '$.evaluacion') = 'aplicable'
+        AND json_extract(datos, '$.verificacion') = 'simulada';
   `);
   const porEvento = db.prepare('SELECT huella, recibido_en FROM eventos WHERE organizacion = ? AND origen = ? AND evento_id = ?');
   const porClave = db.prepare('SELECT evento_id FROM claves_entrega WHERE organizacion = ? AND origen = ? AND clave = ?');

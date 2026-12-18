@@ -26,3 +26,5 @@ Implementación eligió Node.js 24.11.0 y SQLite para C-003a, con Ajv y Swagger 
 El 18 de diciembre de 2026, C-003b añadió un emisor local con credenciales sintéticas HMAC y audiencias separadas. La política de prueba distingue la concesión del operador del permiso simulado del destinatario. Esta elección permite controlar su vencimiento con un reloj de prueba y auditar decisiones sin guardar credenciales. La decisión institucional DEC-08 sigue pendiente.
 
 Para C-006a se aplicó el perfil de laboratorio de DOM-05. El cierre vence cinco minutos después del fin confirmado por el adaptador sintético. La revalidación y la asignación se ejecutan dentro de una transacción SQLite, con la decisión y su resultado en auditoría. El plazo institucional sigue sujeto a DEC-05.
+
+Para C-007a se prueba el límite de persistencia del receptor en dos puntos. Un fallo previo al `COMMIT` revierte evento, clave y proyección. Una caída posterior al `COMMIT` permite reconocer el reenvío como duplicado tras abrir el mismo archivo. Los fallos se inyectan en pruebas locales. El conteo de ventanas usa una vista de evidencia aplicable simulada separada del historial de llamadas.
