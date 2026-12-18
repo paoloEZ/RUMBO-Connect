@@ -37,6 +37,14 @@ async function preparar(t) {
     reloj,
     emitir: identidades.emitir,
     consultar,
+    ejecutar(sql) {
+      const escritura = new DatabaseSync(ruta);
+      try {
+        escritura.exec(sql);
+      } finally {
+        escritura.close();
+      }
+    },
     async enviar(evento, { token = identidades.emitir('servicio', 'connect-org-a'), idempotencia = clave } = {}) {
       const respuesta = await fetch(url, {
         method: 'POST',
@@ -159,4 +167,95 @@ test('el servicio audita y vuelve a validar la vigencia antes de devolver un acu
     { actor_id: 'connect-org-a', linea_id: 'linea-a', codigo: 'AUTORIZADO' },
   ]);
   assert.equal(lab.consultar('SELECT COUNT(*) AS filas FROM historial')[0].filas, 1);
+});
+
+test('E01 · terminal primero, conexión e inicio tardíos cubren el hueco sin cambiar titular ni estado', async (t) => {
+  const lab = await preparar(t);
+  const inicio = {
+    ...fin, evento_id: 'evt-llamada-00001', secuencia: 1,
+    ocurrido_en: fin.datos.creada_en, emitido_en: fin.datos.creada_en,
+    datos: { ...fin.datos, version: 1, estado: 'ofrecida', operador_id: null, concesion_id: null,
+      conectada_en: null, finalizada_en: null, resultado_tecnico: null },
+  };
+  const conexion = {
+    ...fin, evento_id: 'evt-llamada-00002', secuencia: 2,
+    ocurrido_en: fin.datos.conectada_en, emitido_en: fin.datos.conectada_en,
+    datos: { ...fin.datos, version: 2, estado: 'en_curso', finalizada_en: null, resultado_tecnico: null },
+  };
+  const enviar = (evento) => lab.enviar(evento, { idempotencia: `entrega-${evento.evento_id}` });
+  assert.equal((await enviar(fin)).estado, 202);
+  assert.equal((await enviar(fin)).estado, 200);
+  assert.equal(lab.consultar('SELECT secuencias_pendientes FROM historial')[0].secuencias_pendientes, 1);
+
+  lab.reloj.avanzar(20 * 60_000);
+  assert.equal((await enviar(conexion)).estado, 202);
+  assert.equal(lab.consultar('SELECT secuencias_pendientes FROM historial')[0].secuencias_pendientes, 1);
+  assert.equal((await enviar(inicio)).estado, 202);
+  assert.equal((await enviar(conexion)).estado, 200);
+  const reapertura = {
+    ...conexion, evento_id: 'evt-llamada-00004', secuencia: 4, datos: { ...conexion.datos, version: 4 },
+  };
+  assert.equal((await enviar(reapertura)).cuerpo.codigo, 'ESTADO_NO_PERMITE');
+  assert.equal(lab.consultar('SELECT COUNT(*) AS filas FROM eventos')[0].filas, 3);
+  assert.equal(lab.consultar('SELECT codigo FROM conflictos')[0].codigo, 'ESTADO_NO_PERMITE');
+  const historial = lab.consultar('SELECT * FROM historial');
+  assert.equal(historial.length, 1);
+  assert.equal(historial[0].secuencias_pendientes, 0);
+  assert.deepEqual(JSON.parse(historial[0].datos), fin.datos);
+  assert.equal(lab.consultar('SELECT COUNT(*) AS filas FROM ventanas_aplicables_simuladas')[0].filas, 0);
+});
+
+test('E01 · solo la proyección más reciente con evidencia aplicable simulada se cuenta como ventana', async (t) => {
+  const lab = await preparar(t);
+  const ventana = fixture('06-ventana');
+  const variante = (secuencia, cambios) => ({
+    ...ventana, evento_id: `evt-ventana-0000${secuencia}`, secuencia,
+    datos: { ...ventana.datos, ...cambios, version: secuencia },
+  });
+  const enviar = (evento) => lab.enviar(evento, { idempotencia: `entrega-${evento.evento_id}` });
+  const contabilizar = () => lab.consultar('SELECT COUNT(*) AS filas FROM ventanas_aplicables_simuladas')[0].filas;
+  assert.equal((await enviar(fin)).estado, 202);
+  assert.equal((await enviar(variante(1, { evaluacion: 'pendiente_verificacion' }))).estado, 202);
+  assert.equal(contabilizar(), 0);
+  const aplicable = variante(3, {});
+  assert.equal((await enviar(aplicable)).estado, 202);
+  assert.equal((await enviar(aplicable)).estado, 200);
+  assert.equal((await enviar(variante(2, { evaluacion: 'no_aplicable' }))).estado, 202);
+  assert.equal(contabilizar(), 1);
+  const [fila] = lab.consultar('SELECT * FROM ventanas_aplicables_simuladas');
+  assert.deepEqual({ ...fila, datos: JSON.parse(fila.datos) }, {
+    organizacion: 'org-a', ventana_id: 'vent-a', secuencia: 3, datos: aplicable.datos,
+  });
+  assert.equal((await enviar(variante(4, { evaluacion: 'no_aplicable' }))).estado, 202);
+  assert.equal((await enviar(variante(5, { verificacion: 'proveedor' }))).estado, 202);
+  assert.equal(contabilizar(), 0);
+  assert.equal(lab.consultar('SELECT COUNT(*) AS filas FROM historial')[0].filas, 1);
+});
+
+test('X10 · un fallo de SQLite antes del acuse revierte evento, clave y proyección y permite el mismo reintento', async (t) => {
+  const lab = await preparar(t);
+  const ventana = fixture('06-ventana');
+  const envio = { idempotencia: `entrega-${ventana.evento_id}` };
+  assert.equal((await lab.enviar(fin)).estado, 202);
+  lab.ejecutar(`
+    CREATE TRIGGER fallar_proyeccion BEFORE INSERT ON proyecciones
+    BEGIN SELECT RAISE(ABORT, 'fallo de almacenamiento simulado'); END;
+  `);
+  const fallo = await lab.enviar(ventana, envio);
+  assert.equal(fallo.estado, 503);
+  assert.equal(fallo.cuerpo.codigo, 'PROVEEDOR_NO_DISPONIBLE');
+  assert.equal(lab.consultar('SELECT COUNT(*) AS filas FROM eventos')[0].filas, 1);
+  assert.equal(lab.consultar('SELECT COUNT(*) AS filas FROM claves_entrega')[0].filas, 1);
+  assert.equal(lab.consultar('SELECT COUNT(*) AS filas FROM ventanas_aplicables_simuladas')[0].filas, 0);
+
+  lab.ejecutar('DROP TRIGGER fallar_proyeccion');
+  lab.reloj.avanzar(1000);
+  const recuperada = await lab.enviar(ventana, envio);
+  assert.equal(recuperada.estado, 202);
+  assert.equal(recuperada.cuerpo.recibido_en, '2027-01-01T10:03:01.000Z');
+  assert.equal((await lab.enviar(ventana, envio)).estado, 200);
+  assert.equal(lab.consultar('SELECT COUNT(*) AS filas FROM eventos')[0].filas, 2);
+  assert.equal(lab.consultar('SELECT COUNT(*) AS filas FROM claves_entrega')[0].filas, 2);
+  assert.equal(lab.consultar('SELECT COUNT(*) AS filas FROM historial')[0].filas, 1);
+  assert.equal(lab.consultar('SELECT COUNT(*) AS filas FROM ventanas_aplicables_simuladas')[0].filas, 1);
 });
